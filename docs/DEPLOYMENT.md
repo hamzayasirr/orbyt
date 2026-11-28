@@ -7,7 +7,8 @@ Two independent contracts, each with its own status:
 | ORBYTToken | **Deployed** 2026-11-28 | below (steps 0–8) |
 | SocialRegistry | **Deployed** 2026-11-28 |
 | PostRegistry | **Deployed** 2026-11-28 |
-| BountyEscrow | **Deployed** 2026-11-28 | "SocialRegistry" at the end |
+| BountyEscrow | **Deployed** 2026-11-28 |
+| SocialInteractions | **Deployed** 2026-11-29 | "SocialRegistry" at the end |
 
 ORBYTToken and SocialRegistry are independent. PostRegistry must be deployed **after** SocialRegistry, with SocialRegistry's address as its constructor argument.
 
@@ -259,3 +260,33 @@ The constructor rejects wallets and wrong contracts, so a wrong value makes the 
 | Deployment tx | `0x7e81932a629ce780e5c8645fc794c3272e3ba508eeefb52c0b716d1844ce588f` |
 | Block | 61775041 |
 | Source verified | Not reported |
+
+---
+
+## SocialInteractions
+
+**Status: DEPLOYED** on 2026-11-29 at `0x3414af425BA9E71Ffa6167B20E228F11fa60481B` (tx `0x4e6f99346da8f7f92580eea17406a78d9e41588a6d12a4bb97f11896010854ca`, block 61780589). Validated with `check-interactions-deployment.ts`: chain 43113, linked to SocialRegistry, PostRegistry and BountyEscrow, receipt status success (deployer `0xa47a…7B6B`). Details are in `docs/INTERACTIONS.md`.
+
+**Constructor arguments (the real deployed contracts):**
+- `socialRegistry_` = `0x6C5F6b8DC74EeFA9537DCA9fAb5405E9d719Bfc7`
+- `postRegistry_` = `0x61b3063114672cC316f72c593B47dE2C79d3D381`
+- `bountyEscrow_` = `0x91e040e2E990fC99C2e47De106E67292F30e4BE0`
+
+1. **Remix:** use `contracts/flattened/SocialInteractions.flat.sol`. Compile with `0.8.24+commit.e11b9ed9`, EVM **shanghai**, optimization **on, 200 runs**.
+2. **Environment:** `Injected Provider - Core` showing **Custom (43113)**.
+3. **Contract:** **`SocialInteractions`**, not one of the `IInteractions…` interfaces.
+4. Enter the three addresses above and click **transact**. If gas estimation fails, **cancel** and re-check them.
+5. Confirm in Core and copy the address and tx hash.
+6. **Validate:**
+   ```powershell
+   Set-Location D:\Social\contracts
+   $env:INTERACTIONS_ADDRESS    = "0x...new address..."
+   $env:SOCIAL_REGISTRY_ADDRESS = "0x6C5F6b8DC74EeFA9537DCA9fAb5405E9d719Bfc7"
+   $env:POST_REGISTRY_ADDRESS   = "0x61b3063114672cC316f72c593B47dE2C79d3D381"
+   $env:BOUNTY_ESCROW_ADDRESS   = "0x91e040e2E990fC99C2e47De106E67292F30e4BE0"
+   $env:DEPLOY_TX               = "0x...deployment tx hash..."
+   npx.cmd hardhat run scripts/check-interactions-deployment.ts --network fuji
+   ```
+7. **Configure:** set `NEXT_PUBLIC_SOCIAL_INTERACTIONS_ADDRESS`, `_DEPLOY_TX` and `_DEPLOY_BLOCK`, then restart. `/api/storage/status` should show `"commentsEnabled":true`.
+8. **Verification (optional), ABI-encoded constructor args:**
+   `0000000000000000000000006c5f6b8dc74eefa9537dca9fab5405e9d719bfc700000000000000000000000061b3063114672cc316f72c593b47de2c79d3d38100000000000000000000000091e040e2e990fc99c2e47de106e67292f30e4be0`

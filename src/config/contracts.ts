@@ -1,13 +1,14 @@
 import { AVALANCHE_FUJI_CHAIN } from "@/config/chains";
 import type { HexAddress } from "@/config/env";
 import { BOUNTY_ESCROW } from "@/config/bounties";
+import { SOCIAL_INTERACTIONS } from "@/config/interactions";
 import { POST_REGISTRY } from "@/config/posts";
 import { SOCIAL_REGISTRY } from "@/config/registry";
 import { ORBYT_TOKEN } from "@/config/token";
 
 export type { HexAddress } from "@/config/env";
 
-export type ContractKey = "socialRegistry" | "postRegistry" | "orbytToken" | "bountyEscrow";
+export type ContractKey = "socialRegistry" | "postRegistry" | "orbytToken" | "bountyEscrow" | "socialInteractions";
 
 export interface ContractRegistryEntry {
   readonly key: ContractKey;
@@ -56,5 +57,13 @@ export const CONTRACT_REGISTRY: Record<ContractKey, ContractRegistryEntry> = {
     address: BOUNTY_ESCROW.address,
     status: BOUNTY_ESCROW.address ? "deployed" : "unconfigured",
     purpose: "Escrow locking, winner settlement, and expiration refund enforcement.",
+  },
+  socialInteractions: {
+    key: "socialInteractions",
+    contractName: "SocialInteractions.sol",
+    chainId: AVALANCHE_FUJI_CHAIN.id,
+    address: SOCIAL_INTERACTIONS.address,
+    status: SOCIAL_INTERACTIONS.address ? "deployed" : "unconfigured",
+    purpose: "Likes, comments and threaded replies for posts and bounties.",
   },
 } as const;

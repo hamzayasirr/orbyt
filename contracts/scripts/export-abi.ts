@@ -11,6 +11,7 @@ const TARGETS = [
   { contract: "SocialRegistry", file: "socialRegistry.ts", abiName: "socialRegistryAbi", compilerName: "SOCIAL_REGISTRY_COMPILER" },
   { contract: "PostRegistry", file: "postRegistry.ts", abiName: "postRegistryAbi", compilerName: "POST_REGISTRY_COMPILER" },
   { contract: "BountyEscrow", file: "bountyEscrow.ts", abiName: "bountyEscrowAbi", compilerName: "BOUNTY_ESCROW_COMPILER" },
+  { contract: "SocialInteractions", file: "socialInteractions.ts", abiName: "socialInteractionsAbi", compilerName: "SOCIAL_INTERACTIONS_COMPILER" },
 ] as const;
 
 async function main() {

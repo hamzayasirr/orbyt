@@ -217,7 +217,7 @@ export type DocState<T> =
   | { status: "malformed" }
   | { status: "unsupported" };
 
-function useIpfsDocument<T>(key: string, uri: string | undefined, parse: (input: unknown) => DocParseResult<T>): DocState<T> {
+export function useIpfsDocument<T>(key: string, uri: string | undefined, parse: (input: unknown) => DocParseResult<T>): DocState<T> {
   const parsed = uri ? parseIpfsUri(uri) : null;
   const query = useQuery({
     queryKey: [key, parsed?.uri],

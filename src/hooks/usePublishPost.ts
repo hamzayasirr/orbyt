@@ -217,6 +217,7 @@ export function usePublishPost() {
           }
         }
         void queryClient.invalidateQueries({ queryKey: authorPostsQueryKey(account) });
+        void queryClient.resetQueries({ queryKey: ["global-feed"] });
         void queryClient.invalidateQueries({ queryKey: ["readContracts"] });
         void queryClient.invalidateQueries({ queryKey: ["readContract"] });
         setState({ stage: "published", detail: { hash: result.hash }, error: null, result });

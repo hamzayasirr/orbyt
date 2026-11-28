@@ -10,6 +10,9 @@ import { BountyPhaseBadge, EscrowIndicator, RewardAmount, TxPill } from "@/compo
 import { SettleDialog } from "@/components/bounties/SettleDialog";
 import { SubmissionContent } from "@/components/bounties/SubmissionContent";
 import { SubmitSolutionDialog } from "@/components/bounties/SubmitSolutionDialog";
+import { Discussion } from "@/components/interactions/Discussion";
+import { LikeButton } from "@/components/interactions/EngagementButtons";
+import { CONTENT_TYPE } from "@/config/interactions";
 import { useWalletUi } from "@/components/providers/WalletUiProvider";
 import { PostAuthor } from "@/components/social/PostAuthor";
 import { PostContent } from "@/components/social/PostContent";
@@ -152,6 +155,7 @@ function BountyView({ bounty, refetch }: { bounty: OnChainBounty; refetch: () =>
               </div>
             </div>
             <div className="flex gap-2">
+              <LikeButton contentType={CONTENT_TYPE.bounty} contentId={bounty.id} className="border border-border bg-surface" />
               <Button variant="secondary" size="sm" pill onClick={() => void linkCopy.copy(getBountyUrl(bounty.id))}>
                 {linkCopy.copied ? <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
                 {linkCopy.copied ? "Copied" : "Share"}
@@ -299,6 +303,12 @@ function BountyView({ bounty, refetch }: { bounty: OnChainBounty; refetch: () =>
           </div>
         ) : null}
       </section>
+
+      <Discussion
+        contentType={CONTENT_TYPE.bounty}
+        contentId={bounty.id}
+        note="Comments are open discussion. Official solutions are sent with Submit solution and are the only entries the creator can pick as the winner."
+      />
 
       <SubmitSolutionDialog
         bountyId={bounty.id}

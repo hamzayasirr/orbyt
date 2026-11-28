@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { ImagePlus } from "lucide-react";
 import { useWalletUi } from "@/components/providers/WalletUiProvider";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { AuthorPostList } from "@/components/social/AuthorPostList";
 import { useDisplayIdentity } from "@/hooks/useDisplayIdentity";
 import { useWalletIdentity } from "@/hooks/useWalletIdentity";
 
@@ -26,29 +24,5 @@ export function HomeComposerPrompt() {
         <ImagePlus className="h-[18px] w-[18px]" />
       </span>
     </button>
-  );
-}
-
-/**
- * The connected user's own latest confirmed posts, read from PostRegistry.
- * Explicitly labelled as theirs (this is not the community feed).
- */
-export function MyRecentPosts() {
-  const wallet = useWalletIdentity();
-  const identity = useDisplayIdentity();
-  if (!wallet.address || identity.profileState.status !== "registered") return null;
-
-  return (
-    <section aria-labelledby="my-recent-posts" className="space-y-3">
-      <div className="flex items-center justify-between px-1">
-        <h2 id="my-recent-posts" className="font-display text-sm font-semibold text-foreground">
-          Your latest posts
-        </h2>
-        <Link href={identity.profileHref} className="font-display text-xs font-medium text-foreground-secondary hover:text-foreground">
-          View profile
-        </Link>
-      </div>
-      <AuthorPostList author={wallet.address} isOwn username={identity.username ?? undefined} limit={3} emptyTitle="You haven't posted yet" />
-    </section>
   );
 }

@@ -1,10 +1,56 @@
 # Development Progress
 
-**Current Stage:** Phase 6 — Social bounties & ORBT escrow (implemented + tested; BountyEscrow **deployed on Fuji 2026-11-28**; live demo pending). Phase 5 posting was verified live on Fuji (2026-11-28). Roadmap change: bounties take priority over the global feed.  
+**Current Stage:** Phase 8 — Likes, comments & replies (implemented + tested locally; SocialInteractions **deployed on Fuji 2026-11-29**, set in `.env.local`; live demo pending). Phases 7–8 are **not yet committed, pushed or deployed** (by request). Phases 0–6 are live on Fuji/Vercel.  
 
 **Live deployment (Vercel, 2026-11-28):** https://orbyt-nine-peach.vercel.app (production). All public and server environment variables are set in Vercel, including `NEXT_PUBLIC_APP_URL`. Verified on the live site: pages 200, `/api/storage/status` → enabled/postsEnabled/bountiesEnabled all true, SIWE nonce issued. Deployed with the Vercel CLI (`npx.cmd vercel deploy --prod`); `.vercelignore` keeps `.env*`, `contracts/`, `tests/` and zips out of uploads. Not connected to GitHub yet.
 **Active Target Network:** Avalanche Fuji C-Chain (`43113`)  
 **Deployment Status:** ORBYTToken and SocialRegistry tested locally (41/41 total). **Neither is deployed to Fuji yet.** See `docs/DEPLOYMENT.md`.
+
+## Phase 8 — Likes, Comments & Replies (see `docs/INTERACTIONS.md`)
+
+**Done (local only):**
+- **`SocialInteractions.sol`:**
+  - likes and unlikes on posts, bounties and comments
+  - comments with one-level reply threads
+  - author-only hiding that preserves replies
+  - per-type targets (post #1 ≠ bounty #1)
+  - existence/visibility checks through the deployed PostRegistry and BountyEscrow
+  - bounded pagination, no admin
+- **Tooling:** the flattened file, the ABI and `check-interactions-deployment.ts`.
+- **Storage:** the `/api/storage/comment-metadata` route (SIWE + profile + rate limits); status reports `commentsEnabled`.
+- **UI:**
+  - like and comment buttons on post and bounty cards (feed, profiles, marketplace, detail pages)
+  - a discussion section on post and bounty pages (composer, threads, comment likes, owner removal with confirmation)
+  - bounty comments are clearly separate from solutions
+- **Tests:**
+  - contracts **88/88** (9 new)
+  - frontend **119/119** (11 new)
+  - `typecheck`, `lint` and `build` pass
+
+**Deployed 2026-11-29:** `0x3414af425BA9E71Ffa6167B20E228F11fa60481B` (tx `0x4e6f99346da8f7f92580eea17406a78d9e41588a6d12a4bb97f11896010854ca`, block 61780589). Validated with `check-interactions-deployment.ts`: chain 43113, linked to SocialRegistry, PostRegistry and BountyEscrow, receipt status success (deployer `0xa47a…7B6B`). `NEXT_PUBLIC_SOCIAL_INTERACTIONS_*` are set in `.env.local` (not yet in Vercel; they'll be added with the Phase 7–8 release).
+
+**Pending:** the live two-wallet demo in `docs/INTERACTIONS.md`.
+
+## Phase 7 — Global Social Feed
+
+**Done (local only, not committed or deployed):**
+- **Home is the global chronological feed** of all users' posts and bounties, with All, Posts and Bounties tabs. There is no "For You" or "Following". It works without a wallet.
+- **Data layer:**
+  - `lib/feed/pager.ts`, a pure function and tested
+  - `hooks/useGlobalFeed.ts`: snapshot counts, then per-source descending ID cursors, one multicall per chunk, a k-way merge by block timestamp with a deterministic tie-break (bounty before post, then higher ID), and buffered leftovers
+  - hidden posts are dropped
+  - a failing or unconfigured source is reported while the other keeps showing
+- **UI:**
+  - reuses `PostCard` / `BountyCard`; bounty cards now carry a "Bounty" label and phase-specific actions
+  - infinite scroll plus Load more/Retry, a refresh button, a "New content" pill (count check every 60 s and on focus)
+  - "all caught up" end state; empty, error and partial states
+- **Right sidebar:** wallet, Featured Bounties and a marketplace link. Removed: the old "For You"/"Following" placeholders, "Your latest posts" and `FeedEmptyState`.
+- **Refresh:** the feed refreshes after publishing a post and after any bounty action.
+- **Tests:**
+  - frontend **108/108** (8 new feed tests: merge order, no duplicates or gaps across pages, tabs, hidden chunks, snapshot stability, one-source failure, bounded reads)
+  - `typecheck` and `lint` pass
+- **Live read check (read-only, Fuji):** the feed's count + multicall reads returned the 2 real posts and 1 bounty, merged correctly. The UI hasn't been browser-tested yet.
+- **Production build:** passes (re-run during Phase 8).
 
 ## Phase 6 — Social Bounties & Escrow (see `docs/BOUNTIES.md`)
 
@@ -223,6 +269,7 @@
 | `ORBYTToken.sol` | Avalanche Fuji (`43113`) | `0x2e352d4E8D7ac033E9cf4D799a32DE14B55a2B9a` (tx: `0xd2a9b675a06f0bd7dbe6d1695d4350b74962be5b0582f9d636a0f2a8dbe970fc`, block: 61766472, verified: yes, reported by owner) | Tested locally (12/12) |
 | `SocialRegistry.sol` | Avalanche Fuji (`43113`) | `0x6C5F6b8DC74EeFA9537DCA9fAb5405E9d719Bfc7` (tx: `0xb576cde8320d97fa7a6f183da7745818527cd29748dfd4e69b2dbe6fecd0ce6f`, block: 61769116, verified: not reported) | Tested locally (29 tests) |
 | `PostRegistry.sol` | Avalanche Fuji (`43113`) | `0x61b3063114672cC316f72c593B47dE2C79d3D381` (tx: `0xdb2a246e579f8ef2c57640ab5d3a680e7cab32bf1cf2a9d880ee8d01f0a603f0`, block: 61773351, constructor: SocialRegistry above, verified: not reported) | Tested locally (19 tests) |
+| `SocialInteractions.sol` | Avalanche Fuji (`43113`) | `0x3414af425BA9E71Ffa6167B20E228F11fa60481B` (tx: `0x4e6f99346da8f7f92580eea17406a78d9e41588a6d12a4bb97f11896010854ca`, block: 61780589, constructor: SocialRegistry, PostRegistry, BountyEscrow above, verified: not reported) | Tested locally (9 tests) |
 | `BountyEscrow.sol` | Avalanche Fuji (`43113`) | `0x91e040e2E990fC99C2e47De106E67292F30e4BE0` (tx: `0x7e81932a629ce780e5c8645fc794c3272e3ba508eeefb52c0b716d1844ce588f`, block: 61775041, constructor: ORBT + SocialRegistry above, verified: not reported) | Tested locally (19 tests) |
 | `BountyEscrow.sol` | Avalanche Fuji (`43113`) | `Not deployed` | Planned |
 

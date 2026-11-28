@@ -3,9 +3,11 @@
 import type { KeyboardEvent, MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Clock, Users } from "lucide-react";
+import { ArrowUpRight, Clock, Trophy, Users } from "lucide-react";
 import { getBountyPath, toBountyCategory } from "@/config/bounties";
 import { BountyPhaseBadge, EscrowIndicator, RewardAmount } from "@/components/bounties/BountyBits";
+import { CommentButton, LikeButton } from "@/components/interactions/EngagementButtons";
+import { CONTENT_TYPE } from "@/config/interactions";
 import { IpfsImage } from "@/components/profile/IpfsImage";
 import { PostAuthor } from "@/components/social/PostAuthor";
 import { MediaUnavailable } from "@/components/social/PostMediaGrid";
@@ -59,6 +61,10 @@ export function BountyCard({ bounty, className }: { bounty: OnChainBounty; class
       <PostAuthor author={bounty.creator} createdAt={bounty.createdAt} postHref={href} />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary-muted px-2 py-0.5 font-display text-[11px] font-semibold text-primary-soft">
+          <Trophy className="h-3 w-3" aria-hidden="true" />
+          Bounty
+        </span>
         <span className="rounded-full bg-surface px-2 py-0.5 font-display text-[11px] font-medium text-foreground-secondary">
           {doc ? toBountyCategory(doc.category) : "Bounty"}
         </span>
@@ -104,10 +110,14 @@ export function BountyCard({ bounty, className }: { bounty: OnChainBounty; class
             href={href}
             className="inline-flex items-center gap-1 rounded-full bg-primary-muted px-2.5 py-1 font-display text-xs font-semibold text-primary-soft hover:bg-primary-muted/80"
           >
-            View bounty
+            {phase === "accepting" ? "View & submit" : phase === "completed" ? "View winner" : "View bounty"}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
+      </div>
+      <div className="-ml-3 mt-2 flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
+        <LikeButton contentType={CONTENT_TYPE.bounty} contentId={bounty.id} />
+        <CommentButton contentType={CONTENT_TYPE.bounty} contentId={bounty.id} href={href} />
       </div>
     </article>
   );

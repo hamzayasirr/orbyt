@@ -133,3 +133,30 @@ src/
 - **Server:** `/api/storage/images` (`bounty` category) and `/api/storage/bounty-metadata`, using the same SIWE + profile + rate-limit + Pinata path.
 - **Global dialogs:** `CreateBountyDialog` is mounted once in `BlockchainProvider` (`WalletUiProvider.isBountyComposerOpen`). Routes: `/bounties` and `/bounties/[id]`.
 - **Trust:** money, deadlines, ownership and payout state come only from the contract. Metadata is untrusted presentation data.
+
+## Global Feed (Phase 7)
+
+**There's no new contract and no indexer:** the feed is a read-only aggregation over PostRegistry and BountyEscrow.
+
+- **Session snapshot:** the first page reads `getPostCount()` / `getBountyCount()`. Those IDs are the session's upper bounds, so content published later never shifts pages. Refresh (manual, after publishing, or the "New content" pill) starts a new session.
+- **Cursors:** each source keeps a descending ID cursor. IDs are sequential and creation-ordered, so ID order = time order. Records are read by ID in chunks of 12 with **one `multicall`** (Multicall3 on Fuji) of `getPost` / `getBounty`. No event scans.
+- **Merge:** a k-way merge on `(createdAt desc, bounty before post, id desc)`. Unconsumed records stay buffered in the page param for the next page, so there are no skips or duplicates.
+- **Filtering:** hidden posts are dropped (a chunk of only hidden posts doesn't end the feed). A source whose snapshot or chunk fails is reported ("Posts couldn't be loaded…") and skipped; the other source continues.
+- **Tabs:** All, Posts and Bounties are separate infinite queries (`["global-feed", chain, postRegistry, escrow, tab]`), so their caches never mix.
+- **Caching:**
+  - feed pages: stale after 60 s, no focus refetch (to keep the scroll position)
+  - counts: polled every 60 s and on focus, for the "New content" pill
+  - IPFS metadata: cached by CID forever, with ≤ 4 concurrent fetches (per item via `PostCard` / `BountyCard`)
+  - author profiles: deduplicated by address through the wagmi query cache
+- **Known limits:** pages cost one multicall per source chunk. Profiles and metadata load per card, so very long sessions are bounded only by page size. There's no server-side cache; a future indexer could replace the pager without UI changes.
+
+## Social Interactions (Phase 8)
+
+- **Contract:** `SocialInteractions.sol` holds likes, comments and one-level replies, keyed by `(ContentType, id)`. It's linked to SocialRegistry, PostRegistry and BountyEscrow (constructor, immutable). Config is in `src/config/interactions.ts` and the ABI in `src/lib/blockchain/abi/socialInteractions.ts`.
+- **Modules:**
+  - `lib/interactions/metadata.ts`: comment schema
+  - `lib/interactions/workflows.ts`: like, comment and hide flows (tested, mocked env)
+  - `hooks/useInteractions.ts`: validation, `useEngagement` (one `getEngagement` call per target, batched), `useComments` / `useReplies` (bounded pages), action hooks with targeted invalidation
+  - `components/interactions/*`
+- **Server:** `/api/storage/comment-metadata`, using the same SIWE + profile + rate-limit + Pinata path.
+- **Feed:** cards render their own `LikeButton` / `CommentButton`; feed pagination is unchanged, and full threads load only on detail pages.

@@ -1,12 +1,11 @@
-import { Compass } from "lucide-react";
+import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { ContextSection } from "@/components/layout/ContextSection";
 import { PageWorkspace } from "@/components/layout/PageWorkspace";
-import { FeedEmptyState } from "@/components/social/FeedEmptyState";
-import { HomeComposerPrompt, MyRecentPosts } from "@/components/social/HomeComposer";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WalletSummary } from "@/components/wallet/WalletSummary";
 import { FeaturedBounties } from "@/components/bounties/BountyMarketplace";
+import { GlobalFeed } from "@/components/social/GlobalFeed";
+import { HomeComposerPrompt } from "@/components/social/HomeComposer";
+import { WalletSummary } from "@/components/wallet/WalletSummary";
 
 function HomeContextPanel() {
   return (
@@ -16,46 +15,25 @@ function HomeContextPanel() {
       </ContextSection>
       <ContextSection title="Featured Bounties">
         <FeaturedBounties />
+        <Link
+          href="/bounties"
+          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-primary-muted px-4 py-2.5 font-display text-sm font-semibold text-primary-soft transition-colors hover:bg-primary-muted/80"
+        >
+          <Trophy className="h-4 w-4" aria-hidden="true" />
+          Explore the bounty marketplace
+        </Link>
       </ContextSection>
     </>
   );
 }
 
+/** Home: the global chronological feed of posts and bounties. */
 export default function HomePage() {
   return (
-    <PageWorkspace
-      title="Your Feed"
-      description="Posts from people you follow and the wider community."
-      layoutMode="feed"
-      contextPanel={<HomeContextPanel />}
-    >
-      <div className="space-y-5">
+    <PageWorkspace title="Home" layoutMode="feed" contextPanel={<HomeContextPanel />}>
+      <div className="space-y-4">
         <HomeComposerPrompt />
-
-        <MyRecentPosts />
-
-        <Tabs defaultValue="for-you">
-          <TabsList variant="pill">
-            <TabsTrigger value="for-you" variant="pill">
-              For You
-            </TabsTrigger>
-            <TabsTrigger value="following" variant="pill">
-              Following
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="for-you">
-            <FeedEmptyState />
-          </TabsContent>
-
-          <TabsContent value="following">
-            <EmptyState
-              icon={Compass}
-              title="You're not following anyone yet"
-              description="When you follow people, their latest posts will appear here in order."
-            />
-          </TabsContent>
-        </Tabs>
+        <GlobalFeed />
       </div>
     </PageWorkspace>
   );

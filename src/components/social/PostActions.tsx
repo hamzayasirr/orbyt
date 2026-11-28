@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, ExternalLink, Fingerprint, Link2, MoreHorizontal, Share2 } from "lucide-react";
 import { getPostPath, getPostUrl } from "@/config/posts";
 import { PostVerification } from "@/components/social/PostVerification";
+import { CommentButton, LikeButton } from "@/components/interactions/EngagementButtons";
+import { CONTENT_TYPE } from "@/config/interactions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { cn } from "@/lib/utils/cn";
@@ -32,9 +34,8 @@ const actionClass =
   "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 font-display text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * Post action bar. Only working actions are shown (share, copy link, on-chain
- * record). Likes, comments, reposts, bookmarks and tips arrive in later phases
- * and will slot in here; no placeholder buttons or fake counts.
+ * Post action bar: like, comments, share, copy link, on-chain record. Counts
+ * are real (SocialInteractions); no placeholder buttons or fake numbers.
  */
 export function PostActions({ post, className }: { post: OnChainPost; className?: string }) {
   const { share, copyLink, copied } = useSharePost(post);
@@ -42,13 +43,15 @@ export function PostActions({ post, className }: { post: OnChainPost; className?
 
   return (
     <div className={cn("-ml-3 flex items-center gap-1", className)} onClick={(event) => event.stopPropagation()}>
+      <LikeButton contentType={CONTENT_TYPE.post} contentId={post.id} />
+      <CommentButton contentType={CONTENT_TYPE.post} contentId={post.id} href={getPostPath(post.id)} />
       <button type="button" onClick={() => void share()} className={actionClass}>
         <Share2 className="h-4 w-4" aria-hidden="true" />
-        Share
+        <span className="hidden sm:inline">Share</span>
       </button>
       <button type="button" onClick={() => void copyLink()} className={actionClass}>
         {copied ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
-        {copied ? "Copied" : "Copy link"}
+        <span className="hidden sm:inline">{copied ? "Copied" : "Copy link"}</span>
       </button>
       <button type="button" onClick={() => setVerifyOpen(true)} className={cn(actionClass, "ml-auto")} aria-label="View on-chain record">
         <Fingerprint className="h-4 w-4" aria-hidden="true" />

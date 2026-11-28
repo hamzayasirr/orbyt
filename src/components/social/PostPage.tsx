@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, EyeOff, FileQuestion, Sparkles } from "lucide-react";
 import { parsePostId } from "@/config/posts";
 import { PostCard } from "@/components/social/PostCard";
+import { Discussion } from "@/components/interactions/Discussion";
+import { CONTENT_TYPE } from "@/config/interactions";
 import { PostListSkeleton } from "@/components/social/PostSkeleton";
 import { PostUnavailable } from "@/components/social/PostUnavailable";
 import { Button } from "@/components/ui/button";
@@ -66,8 +68,11 @@ export function PostPage() {
     );
   } else {
     body = (
-      <div className="overflow-hidden rounded-[var(--radius-panel)] bg-sidebar">
-        <PostCard post={record.post} variant="detail" />
+      <div className="space-y-5">
+        <div className="overflow-hidden rounded-[var(--radius-panel)] bg-sidebar">
+          <PostCard post={record.post} variant="detail" />
+        </div>
+        <Discussion contentType={CONTENT_TYPE.post} contentId={record.post.id} />
       </div>
     );
   }
