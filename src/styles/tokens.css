@@ -1,0 +1,59 @@
+/* ==========================================================================
+   ORBYT Design System Tokens
+   Default active theme: dark (Uniswap-inspired matte charcoal + magenta)
+   Light theme token override block is scaffolded below for future adoption.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --background: #0d0d0f;
+  --sidebar: #131316;
+  --surface: #1b1b20;
+  --surface-hover: #25252b;
+
+  /* Borders */
+  --border: #303037;
+  --border-subtle: #222228;
+
+  /* Brand & Accent */
+  --primary: #ff37c7;
+  --primary-hover: #f029b9;
+  --primary-muted: #32152c;
+  --primary-foreground: #0d0d0f;
+  --primary-soft-foreground: #ff7be0;
+
+  /* Typography Foreground */
+  --foreground: #f7f7fa;
+  --foreground-secondary: #a1a1aa;
+  --muted: #71717a;
+
+  /* Semantic Status */
+  --success: #34d399;
+  --success-muted: rgba(52, 211, 153, 0.12);
+  --destructive: #f87171;
+  --destructive-muted: rgba(248, 113, 113, 0.12);
+  --warning: #fbbf24;
+  --warning-muted: rgba(251, 191, 36, 0.12);
+
+  /* Focus Ring */
+  --ring: #ff37c7;
+
+  /* Radii Scale */
+  --radius-control: 0.5rem; /* 8px */
+  --radius-button: 0.625rem; /* 10px */
+  --radius-card: 0.875rem; /* 14px */
+  --radius-panel: 1.125rem; /* 18px */
+  --radius-pill: 9999px;
+
+  /* Subtle Surface Elevation */
+  --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * Reserved future light theme hook (not active in Phase 0).
+ * [data-theme="light"] { ... }
+ */

@@ -1,0 +1,9 @@
+# Never upload local secrets; environment variables are set in Vercel.
+.env*
+!.env.example
+# Not needed for the web build
+contracts
+tests
+*.zip
+node_modules
+.next

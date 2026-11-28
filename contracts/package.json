@@ -1,0 +1,25 @@
+{
+  "name": "orbyt-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ORBYT smart contracts (Hardhat). Isolated from the Next.js app.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "flatten": "hardhat flatten contracts/ORBYTToken.sol > flattened/ORBYTToken.flat.sol && hardhat flatten contracts/SocialRegistry.sol > flattened/SocialRegistry.flat.sol && hardhat flatten contracts/PostRegistry.sol > flattened/PostRegistry.flat.sol && hardhat flatten contracts/BountyEscrow.sol > flattened/BountyEscrow.flat.sol",
+    "export-abi": "hardhat run scripts/export-abi.ts",
+    "check-deployment": "hardhat run scripts/check-deployment.ts --network fuji",
+    "check-registry": "hardhat run scripts/check-registry-deployment.ts --network fuji",
+    "check-posts": "hardhat run scripts/check-post-deployment.ts --network fuji",
+    "check-bounties": "hardhat run scripts/check-bounty-deployment.ts --network fuji",
+    "verify:fuji": "hardhat verify --network fuji"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "hardhat": "2.30.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.6.1"
+  }
+}
