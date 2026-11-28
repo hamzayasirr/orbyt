@@ -1,6 +1,6 @@
 # Development Progress
 
-**Current Stage:** Phase 8 — Likes, comments & replies (implemented + tested locally; SocialInteractions **deployed on Fuji 2026-11-29**, set in `.env.local`; live demo pending). Phases 7–8 are **not yet committed, pushed or deployed** (by request). Phases 0–6 are live on Fuji/Vercel.  
+**Current Stage:** Phase 8 — Likes, comments & replies (implemented + tested locally; SocialInteractions **deployed on Fuji 2026-11-29**, set in `.env.local`; live demo pending). Phases 0–8 are live: GitHub main and Vercel production (https://orbyt-nine-peach.vercel.app) updated 2026-11-29, with all five contracts on Fuji. The live site was checked from outside: pages 200, status shows posts/bounties/comments enabled, comment uploads guarded (403 cross-origin, 401 without a session). The live two-wallet like/comment demo is still pending.  
 
 **Live deployment (Vercel, 2026-11-28):** https://orbyt-nine-peach.vercel.app (production). All public and server environment variables are set in Vercel, including `NEXT_PUBLIC_APP_URL`. Verified on the live site: pages 200, `/api/storage/status` → enabled/postsEnabled/bountiesEnabled all true, SIWE nonce issued. Deployed with the Vercel CLI (`npx.cmd vercel deploy --prod`); `.vercelignore` keeps `.env*`, `contracts/`, `tests/` and zips out of uploads. Not connected to GitHub yet.
 **Active Target Network:** Avalanche Fuji C-Chain (`43113`)  
