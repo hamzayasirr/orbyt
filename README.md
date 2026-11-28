@@ -105,3 +105,7 @@ The contract tests use the real `ORBYTToken` and `SocialRegistry` implementation
 - **Content availability:** IPFS content depends on pinning (Pinata) and public gateways. Hiding a post doesn't erase public copies.
 - **Not built yet:** the global feed, likes, comments and follows.
 
+
+## License
+
+MIT. See [LICENSE](LICENSE). Bundled fonts (Outfit, Nunito) are under the SIL Open Font License; see the `OFL.txt` files in `src/app/fonts`.
