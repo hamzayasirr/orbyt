@@ -12,6 +12,8 @@ Built for the **Team1 Avalanche hackathon**. Runs on **Avalanche Fuji testnet**;
 - **Use ORBT:** a fixed-supply ERC-20 (10,000,000 ORBT). Send it and see your on-chain activity.
 - **Claim an identity:** a unique on-chain username, plus a profile (avatar, cover, display name, bio, website) stored on IPFS and linked from the chain.
 - **Post:** text and up to 4 images, stored on IPFS, with authorship and time registered on-chain. Every post has a public page and an on-chain verification panel.
+- **Browse the global feed:** every user's posts and bounties in one chronological timeline, with All, Posts and Bounties tabs, readable without a wallet.
+- **Like, comment and reply:** on posts and bounties, with one-level reply threads and likes on comments. Counts and authorship live on-chain, and comment text lives on IPFS.
 - **Run social bounties:**
   1. Create a task and lock an ORBT reward in escrow.
   2. Anyone with a profile can submit a solution.
@@ -27,6 +29,7 @@ Built for the **Team1 Avalanche hackathon**. Runs on **Avalanche Fuji testnet**;
 | `SocialRegistry` | Usernames + profile metadata URIs | [`0x6C5F6b8DC74EeFA9537DCA9fAb5405E9d719Bfc7`](https://testnet.snowtrace.io/address/0x6C5F6b8DC74EeFA9537DCA9fAb5405E9d719Bfc7) |
 | `PostRegistry` | Post IDs, authorship, content URIs | [`0x61b3063114672cC316f72c593B47dE2C79d3D381`](https://testnet.snowtrace.io/address/0x61b3063114672cC316f72c593B47dE2C79d3D381) |
 | `BountyEscrow` | ORBT reward escrow, submissions, payouts, refunds | [`0x91e040e2E990fC99C2e47De106E67292F30e4BE0`](https://testnet.snowtrace.io/address/0x91e040e2E990fC99C2e47De106E67292F30e4BE0) |
+| `SocialInteractions` | Likes, comments, threaded replies | [`0x3414af425BA9E71Ffa6167B20E228F11fa60481B`](https://testnet.snowtrace.io/address/0x3414af425BA9E71Ffa6167B20E228F11fa60481B) |
 
 **Contract properties:**
 - No admin keys, no fees, no upgradeable proxies.
@@ -37,7 +40,7 @@ Built for the **Team1 Avalanche hackathon**. Runs on **Avalanche Fuji testnet**;
 
 ```
 Browser (Next.js + wagmi/viem)
-  ├─ reads/writes ──► Avalanche Fuji: ORBYTToken · SocialRegistry · PostRegistry · BountyEscrow
+  ├─ reads/writes ──► Avalanche Fuji: ORBYTToken · SocialRegistry · PostRegistry · BountyEscrow · SocialInteractions
   ├─ reads content ─► public IPFS gateways (approved list, size/time limits, schema-validated)
   └─ uploads ───────► Next.js API routes ──► Pinata (IPFS pinning)
                           └─ SIWE session + on-chain profile check + rate limits (Upstash Redis)
@@ -68,7 +71,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 **Environment variables:**
-- **Public, set in `.env.example`:** the four contract addresses (`NEXT_PUBLIC_*_ADDRESS`, plus deploy tx/block) and `NEXT_PUBLIC_APP_URL`.
+- **Public, set in `.env.example`:** the five contract addresses (`NEXT_PUBLIC_*_ADDRESS`, plus deploy tx/block) and `NEXT_PUBLIC_APP_URL`.
 - **Server-only, never prefixed with `NEXT_PUBLIC_`:**
   - `PINATA_JWT`: a scoped Pinata key with Files: Write
   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
@@ -79,8 +82,8 @@ Uploads and sign-in stay disabled until these are set; the rest of the app still
 ## Tests
 
 ```bash
-npm test                          # frontend: 100 tests (schemas, publishing and bounty workflows, auth, storage)
-cd contracts && npm install && npm test   # contracts: 79 tests (token, registry, posts, escrow)
+npm test                          # frontend: 119 tests (schemas, publishing, bounty and interaction workflows, feed paging, auth, storage)
+cd contracts && npm install && npm test   # contracts: 88 tests (token, registry, posts, escrow, interactions)
 npm run lint && npm run typecheck && npm run build
 ```
 
@@ -103,7 +106,8 @@ The contract tests use the real `ORBYTToken` and `SocialRegistry` implementation
 - **Bounty decisions:** the creator alone chooses the winner. The escrow enforces custody and payout rules, not work quality, and there are no disputes, partial payouts or multiple winners.
 - **Spam:** protection is limited to wallet profiles plus upload rate limits; this is not Sybil resistance.
 - **Content availability:** IPFS content depends on pinning (Pinata) and public gateways. Hiding a post doesn't erase public copies.
-- **Not built yet:** the global feed, likes, comments and follows.
+- **Every interaction is a transaction:** each like, comment and removal needs wallet approval and a little test AVAX; there are no gasless interactions.
+- **Not built yet:** follows, reposts and notifications.
 
 
 ## License
